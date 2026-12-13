@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Bus Booking</title>
+
+    <style>
+        .logo-section {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .logo-section img {
+            width: 200px;
+            height: 150px;
+        }
+
+        .logo-section h2 {
+            margin: 8px 0;
+            color: #4a6cf7;
+            font-size: 28px;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #89f7fe, #66a6ff);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 550px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease;
+        }
+
+        h1, .subtitle {
+            text-align: center;
+        }
+
+        .subtitle {
+            color: gray;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+        }
+
+        .bus-layout {
+            display: grid;
+            grid-template-columns: repeat(5, 60px);
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .gap {
+            width: 60px;
+            height: 60px;
+            background: transparent;
+        }
+
+        .seat {
+            width: 60px;
+            height: 60px;
+            background: #dcdcdc;
+            line-height: 60px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .seat:hover {
+            transform: translateY(-4px);
+        }
+
+        .selected {
+            background: #28a745;
+            color: white;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #eef4ff;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="logo-section">
+            <img src="bus.jpg" width="100" height="100" alt="Bus Logo">
+        </div>
+
+        <h1>Smart City Bus Booking</h1>
+        <p class="subtitle">Book your comfortable city-to-city travel</p>
+
+        <input type="text" id="name" placeholder="Enter Full Name" />
+        <input type="text" id="phone" placeholder="Enter Phone Number" />
+        <input type="text" id="address" placeholder="Enter Address" />
+
+        <select id="fromCity">
+            <option value="">From City</option>
+            <option>Mysore</option>
+            <option>Bangalore</option>
+            <option>Mangalore</option>
+            <option>Hubli</option>
+        </select>
+
+        <select id="toCity">
+            <option value="">To City</option>
+            <option>Bangalore</option>
+            <option>Mysore</option>
+            <option>Mangalore</option>
+            <option>Hubli</option>
+        </select>
+
+        <input type="date" id="travelDate" />
+        <button onclick="showSeats()">🔍 Search Seats</button>
+
+        <div id="busLayout" class="bus-layout"></div>
+        <button onclick="confirmBooking()">🎫 Confirm Booking</button>
+
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <script>
+        let selectedSeats = [];
+
+        function showSeats() {
+            const name = document.getElementById("name").value;
+            const phone = document.getElementById("phone").value;
+            const address = document.getElementById("address").value;
+            const from = document.getElementById("fromCity").value;
+            const to = document.getElementById("toCity").value;
+
+            if (!name || !phone || !address || !from || !to) {
+                alert("⚠️ Please fill all text boxes and select cities.");
+                return;
+            }
+
+            if (from === to) {
+                alert("⚠️ From and To city cannot be same.");
+                return;
+            }
+
+            const layout = document.getElementById("busLayout");
+            layout.innerHTML = "";
+            selectedSeats = [];
+
+            for (let row = 0; row < 4; row++) {
+                for (let col = 0; col < 5; col++) {
+                    if (col === 2) {
+                        let gap = document.createElement("div");
+                        gap.classList.add("gap");
+                        layout.appendChild(gap);
+                        continue;
+                    }
+
+                    let seatNo = row * 4 + (col < 2 ? col + 1 : col);
+                    let seat = document.createElement("div");
+                    seat.classList.add("seat");
+                    seat.innerText = seatNo;
+
+                    seat.onclick = function () {
+                        seat.classList.toggle("selected");
+
+                        if (selectedSeats.includes(seatNo)) {
+                            selectedSeats = selectedSeats.filter(s => s !== seatNo);
+                        } else {
+                            selectedSeats.push(seatNo);
+                        }
+                    };
+
+                    layout.appendChild(seat);
+                }
+            }
+        }
+
+        function confirmBooking() {
+            const name = document.getElementById("name").value;
+            const phone = document.getElementById("phone").value;
+            const address = document.getElementById("address").value;
+            const from = document.getElementById("fromCity").value;
+            const to = document.getElementById("toCity").value;
+            const date = document.getElementById("travelDate").value;
+
+            if (selectedSeats.length === 0) {
+                alert("⚠️ Please select at least one seat.");
+                return;
+            }
+
+            const busNumber = "KA-05-BS-2026";
+
+            document.getElementById("result").innerHTML = `
+                <h3>✅ Booking Successful</h3>
+                <p><strong>Bus Number:</strong> ${busNumber}</p>
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Phone:</strong> ${phone}</p>
+                <p><strong>Address:</strong> ${address}</p>
+                <p><strong>Route:</strong> ${from} ➜ ${to}</p>
+                <p><strong>Date:</strong> ${date}</p>
+                <p><strong>Seats:</strong> ${selectedSeats.join(", ")}</p>
+                <p><strong>Total Fare:</strong> ₹${selectedSeats.length * 450}</p>
+            `;
+
+            alert("🎉 Ticket booked successfully for " + name);
+        }
+    </script>
+</body>
+</html>
