@@ -123,18 +123,26 @@
         }
     </style>
 </head>
+
+
+
+
+
 <body>
     <div class="container">
 
         <div class="logo-section">
-            <img src="bus.jpg" width="100" height="100" alt="Bus Logo">
+            <img src="D:\task 1\bus.jpg" width="100" height="100" alt="Bus Logo">
         </div>
 
         <h1>Smart City Bus Booking</h1>
         <p class="subtitle">Book your comfortable city-to-city travel</p>
 
-        <input type="text" id="name" placeholder="Enter Full Name" />
-        <input type="text" id="phone" placeholder="Enter Phone Number" />
+        <input type="text" id="name" placeholder="Enter Full Name"
+oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, '')" />
+        <input type="text" id="phone" placeholder="Enter Phone Number"
+       oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+       onblur="if(this.value && this.value.length !== 10){ alert('⚠️ Please enter a valid 10-digit number only.'); }" />
         <input type="text" id="address" placeholder="Enter Address" />
 
         <select id="fromCity">
@@ -162,8 +170,25 @@
         <div id="result" class="result-box"></div>
     </div>
 
-    <script>
+<script>
         let selectedSeats = [];
+// Distance data
+const distances = {
+    "Bangalore-Mysore": 150,
+    "Mysore-Bangalore": 150,
+    "Bangalore-Mangalore": 350,
+    "Mangalore-Bangalore": 350,
+    "Bangalore-Hubli": 410,
+    "Hubli-Bangalore": 410,
+    "Mysore-Mangalore": 250,
+    "Mangalore-Mysore": 250,
+    "Mysore-Hubli": 380,
+    "Hubli-Mysore": 380,
+    "Mangalore-Hubli": 330,
+    "Hubli-Mangalore": 330
+};
+
+const ratePerKm = 5;
 
         function showSeats() {
             const name = document.getElementById("name").value;
@@ -171,6 +196,10 @@
             const address = document.getElementById("address").value;
             const from = document.getElementById("fromCity").value;
             const to = document.getElementById("toCity").value;
+
+const date = document.getElementById("travelDate").value; 
+
+
 
             if (!name || !phone || !address || !from || !to) {
                 alert("⚠️ Please fill all text boxes and select cities.");
@@ -186,6 +215,13 @@
             layout.innerHTML = "";
             selectedSeats = [];
 
+  // ✅ Unique key for route + date
+        let routeKey = from + "-" + to + "-" + date;
+
+        // ✅ Get already booked seats
+        let bookedSeats = JSON.parse(localStorage.getItem(routeKey)) || [];
+
+
             for (let row = 0; row < 4; row++) {
                 for (let col = 0; col < 5; col++) {
                     if (col === 2) {
@@ -199,6 +235,7 @@
                     let seat = document.createElement("div");
                     seat.classList.add("seat");
                     seat.innerText = seatNo;
+
 
                     seat.onclick = function () {
                         seat.classList.toggle("selected");
@@ -223,6 +260,11 @@
             const to = document.getElementById("toCity").value;
             const date = document.getElementById("travelDate").value;
 
+let routeDistanceKey = from + "-" + to;
+let distance = distances[routeDistanceKey] || 0;
+let totalFare = distance * ratePerKm * selectedSeats.length;
+
+
             if (selectedSeats.length === 0) {
                 alert("⚠️ Please select at least one seat.");
                 return;
@@ -239,11 +281,20 @@
                 <p><strong>Route:</strong> ${from} ➜ ${to}</p>
                 <p><strong>Date:</strong> ${date}</p>
                 <p><strong>Seats:</strong> ${selectedSeats.join(", ")}</p>
-                <p><strong>Total Fare:</strong> ₹${selectedSeats.length * 450}</p>
+               <p><strong>Distance:</strong> ${distance} km</p>
+    <p><strong>Fare per Seat:</strong> ₹${distance * ratePerKm}</p>
+    <p><strong>Total Fare:</strong> ₹${totalFare}</p>
             `;
 
             alert("🎉 Ticket booked successfully for " + name);
         }
+
+
+  window.onload = function () {
+        let today = new Date().toISOString().split("T")[0];
+        document.getElementById("travelDate").setAttribute("min", today);
+    };
+
     </script>
 </body>
 </html>
